@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_design.dart';
 import '../models/pokemon.dart';
 import '../service/http_service.dart';
+import '../utils/pokemon_formatter.dart';
 import 'pokemon_detail_screen.dart';
 
 class PokemonListScreen extends StatefulWidget {
@@ -96,11 +97,6 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
     return _pokemonList
         .where((p) => p.name.toLowerCase().contains(query))
         .toList();
-  }
-
-  String _formatName(String name) {
-    if (name.isEmpty) return name;
-    return name[0].toUpperCase() + name.substring(1);
   }
 
   @override
@@ -356,7 +352,7 @@ class _PokemonListScreenState extends State<PokemonListScreen> {
 
           return _PokemonListCard(
             pokemon: items[index],
-            formattedName: _formatName(items[index].name),
+            formattedName: PokemonFormatter.capitalize(items[index].name),
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
@@ -388,8 +384,7 @@ class _PokemonListCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = pokemon.imageUrl;
-    final idLabel =
-        pokemon.id != null ? '#${pokemon.id.toString().padLeft(3, '0')}' : '';
+    final idLabel = PokemonFormatter.formatId(pokemon.id);
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.md),

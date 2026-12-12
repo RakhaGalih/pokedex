@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_design.dart';
 import '../models/pokemon.dart';
 import '../service/http_service.dart';
+import '../utils/pokemon_formatter.dart';
 
 class PokemonDetailScreen extends StatefulWidget {
   final PokemonItem pokemon;
@@ -26,30 +27,6 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
     _detailFuture = widget.httpService.fetchPokemonDetail(widget.pokemon.url);
   }
 
-  String _capitalize(String text) {
-    if (text.isEmpty) return text;
-    return text[0].toUpperCase() + text.substring(1);
-  }
-
-  String _formatStatLabel(String statName) {
-    switch (statName.toLowerCase()) {
-      case 'hp':
-        return 'HP';
-      case 'attack':
-        return 'ATK';
-      case 'defense':
-        return 'DEF';
-      case 'special-attack':
-        return 'SP.ATK';
-      case 'special-defense':
-        return 'SP.DEF';
-      case 'speed':
-        return 'SPD';
-      default:
-        return _capitalize(statName);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<PokemonDetail>(
@@ -58,7 +35,9 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return Scaffold(
             backgroundColor: AppColors.background,
-            appBar: AppBar(title: Text(_capitalize(widget.pokemon.name))),
+            appBar: AppBar(
+              title: Text(PokemonFormatter.capitalize(widget.pokemon.name)),
+            ),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -66,7 +45,9 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
         if (snapshot.hasError) {
           return Scaffold(
             backgroundColor: AppColors.background,
-            appBar: AppBar(title: Text(_capitalize(widget.pokemon.name))),
+            appBar: AppBar(
+              title: Text(PokemonFormatter.capitalize(widget.pokemon.name)),
+            ),
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -212,7 +193,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
           const SizedBox(width: AppSpacing.xs),
           Expanded(
             child: Text(
-              _capitalize(detail.name),
+              PokemonFormatter.capitalize(detail.name),
               style: const TextStyle(
                 color: AppColors.onAccent,
                 fontSize: 24,
@@ -230,7 +211,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
               borderRadius: BorderRadius.circular(AppRadius.lg),
             ),
             child: Text(
-              '#${detail.id.toString().padLeft(3, '0')}',
+              PokemonFormatter.formatId(detail.id),
               style: const TextStyle(
                 color: AppColors.onAccent,
                 fontWeight: FontWeight.bold,
@@ -267,7 +248,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
             ],
           ),
           child: Text(
-            _capitalize(type),
+            PokemonFormatter.capitalize(type),
             style: const TextStyle(
               color: AppColors.onAccent,
               fontWeight: FontWeight.bold,
@@ -332,7 +313,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
               ),
             ),
             child: Text(
-              _capitalize(ability.replaceAll('-', ' ')),
+              PokemonFormatter.formatAbility(ability),
               style: TextStyle(
                 color: accentColor.withValues(alpha: 0.95),
                 fontWeight: FontWeight.w600,
@@ -371,7 +352,7 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                 SizedBox(
                   width: 58,
                   child: Text(
-                    _formatStatLabel(stat.name),
+                    PokemonFormatter.formatStatLabel(stat.name),
                     style: TextStyle(
                       color: accentColor,
                       fontWeight: FontWeight.bold,
