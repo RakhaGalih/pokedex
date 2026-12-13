@@ -20,6 +20,7 @@ class PokemonDetailScreen extends StatefulWidget {
 
 class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
   late Future<PokemonDetail> _detailFuture;
+  bool _isShiny = false;
 
   @override
   void initState() {
@@ -90,6 +91,10 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
           0,
           (sum, stat) => sum + stat.baseStat,
         );
+        final activeArtworkUrl =
+            (_isShiny && detail.shinySpriteUrl != null)
+                ? detail.shinySpriteUrl
+                : detail.spriteUrl;
 
         return Scaffold(
           backgroundColor: accentColor,
@@ -143,15 +148,22 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
                                     accentColor,
                                     totalStats,
                                   ),
+                                  if (detail.spritesGallery.isNotEmpty) ...[
+                                    const SizedBox(height: AppSpacing.lg),
+                                    _buildSpritesGalleryCard(
+                                      detail,
+                                      accentColor,
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),
                           ),
-                          if (detail.spriteUrl != null)
+                          if (activeArtworkUrl != null)
                             Hero(
                               tag: 'pokemon-artwork-${widget.pokemon.name}',
                               child: Image.network(
-                                detail.spriteUrl!,
+                                activeArtworkUrl,
                                 height: 175,
                                 width: 175,
                                 fit: BoxFit.contain,
@@ -201,6 +213,56 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
               ),
             ),
           ),
+          if (detail.shinySpriteUrl != null) ...[
+            InkWell(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              onTap: () => setState(() => _isShiny = !_isShiny),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: _isShiny
+                      ? AppColors.onAccent
+                      : AppColors.onAccent.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.auto_awesome,
+                      size: 16,
+                      color: _isShiny
+                          ? PokemonTypeColors.fromType(
+                              detail.types.isNotEmpty
+                                  ? detail.types.first
+                                  : 'normal',
+                            )
+                          : AppColors.onAccent,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      'Shiny',
+                      style: TextStyle(
+                        color: _isShiny
+                            ? PokemonTypeColors.fromType(
+                                detail.types.isNotEmpty
+                                    ? detail.types.first
+                                    : 'normal',
+                              )
+                            : AppColors.onAccent,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+          ],
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
@@ -388,6 +450,59 @@ class _PokemonDetailScreenState extends State<PokemonDetailScreen> {
             ),
           );
         }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildSpritesGalleryCard(PokemonDetail detail, Color accentColor) {
+    return _SectionCard(
+      title: 'Sprites',
+      accentColor: accentColor,
+      child: SizedBox(
+        height: 112,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: detail.spritesGallery.length,
+          separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.md),
+          itemBuilder: (context, index) {
+            final sprite = detail.spritesGallery[index];
+            return Container(
+              width: 96,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Image.network(
+                      sprite.url,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.catching_pokemon,
+                        color: AppColors.iconMuted,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    sprite.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }

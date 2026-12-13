@@ -56,6 +56,16 @@ class PokemonItem {
   }
 }
 
+class PokemonSpriteEntry {
+  final String label;
+  final String url;
+
+  const PokemonSpriteEntry({
+    required this.label,
+    required this.url,
+  });
+}
+
 class PokemonDetail {
   final int id;
   final String name;
@@ -65,6 +75,8 @@ class PokemonDetail {
   final List<String> abilities;
   final List<PokemonStat> stats;
   final String? spriteUrl;
+  final String? shinySpriteUrl;
+  final List<PokemonSpriteEntry> spritesGallery;
 
   const PokemonDetail({
     required this.id,
@@ -75,6 +87,8 @@ class PokemonDetail {
     required this.abilities,
     required this.stats,
     required this.spriteUrl,
+    required this.shinySpriteUrl,
+    required this.spritesGallery,
   });
 
   double get heightInMeters => height / 10.0;
@@ -87,6 +101,21 @@ class PokemonDetail {
     final sprites = json['sprites'] as Map<String, dynamic>?;
     final other = sprites?['other'] as Map<String, dynamic>?;
     final artwork = other?['official-artwork'] as Map<String, dynamic>?;
+    final home = other?['home'] as Map<String, dynamic>?;
+
+    final gallery = <PokemonSpriteEntry>[];
+    void addSprite(String label, dynamic value) {
+      if (value is String && value.isNotEmpty) {
+        gallery.add(PokemonSpriteEntry(label: label, url: value));
+      }
+    }
+
+    addSprite('Front', sprites?['front_default']);
+    addSprite('Back', sprites?['back_default']);
+    addSprite('Shiny', sprites?['front_shiny']);
+    addSprite('Back Shiny', sprites?['back_shiny']);
+    addSprite('HOME', home?['front_default']);
+    addSprite('HOME Shiny', home?['front_shiny']);
 
     return PokemonDetail(
       id: json['id'] as int? ?? 0,
@@ -106,6 +135,9 @@ class PokemonDetail {
           .toList(),
       spriteUrl: (artwork?['front_default'] as String?) ??
           (sprites?['front_default'] as String?),
+      shinySpriteUrl: (artwork?['front_shiny'] as String?) ??
+          (sprites?['front_shiny'] as String?),
+      spritesGallery: gallery,
     );
   }
 }
